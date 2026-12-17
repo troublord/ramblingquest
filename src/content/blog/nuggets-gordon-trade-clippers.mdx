@@ -1,0 +1,118 @@
+---
+title: '金塊交易分析：送走 Gordon、Nnaji 換八村壘，薪資壓到第二層豪華稅線下'
+description: '金塊把 Gordon、Nnaji 和 2031 首輪送去快艇，換回八村壘、DJJ、Dunn。我用三年薪資表和稅線圖，看金塊怎麼同時要戰力、要節稅、還要未來薪資空間。'
+pubDate: '2026-12-17'
+heroImage: '/images/nuggets-gordon-six-of-swords.webp'
+room: 'court'
+tags: ['NBA', '金塊', '交易', '薪資空間']
+---
+
+import TradeCard from '../../components/court/TradeCard.astro';
+import StatCompare from '../../components/court/StatCompare.astro';
+import SalaryStepChart from '../../components/court/SalaryStepChart.astro';
+import SalaryTable from '../../components/court/SalaryTable.astro';
+
+<TradeCard
+	meta="2026-12-16 ESPN 的 Shams Charania 報導"
+	sourceUrl="https://www.espn.com/nba/story/_/id/50805584/sources-nuggets-trading-gordon-clippers-three-players"
+	out={{
+		label: '金塊送出',
+		items: [
+			{ name: 'Aaron Gordon', salary: '$31.98M' },
+			{ name: 'Zeke Nnaji', salary: '$7.47M' },
+			{ name: '2031 首輪（騎士的，無保護）' },
+			{ name: '2032 次輪（國王的，經騎士轉來）' },
+		],
+		total: '$39.44M',
+		note: '本季薪資，佔薪資上限 23.9%',
+	}}
+	in={{
+		label: '金塊得到',
+		items: [
+			{ name: 'Rui Hachimura', salary: '$14.00M' },
+			{ name: 'Derrick Jones Jr.', salary: '$10.48M' },
+			{ name: 'Kris Dunn', salary: '$5.68M' },
+		],
+		total: '$30.16M',
+		note: '本季薪資，佔薪資上限 18.3%',
+	}}
+/>
+
+這篇講剛剛發生的金塊快艇交易，從紙面看，這筆交易金塊出了因傷退化的 Aaron Gordon 和一直不知道怎麼用，拿出去賣又沒人想買的 Nnaji 和一個首輪、一個次輪，換回了兩名先發等級的側翼，和一個金塊一直缺的會繞掩護的防守型後場。
+
+![Aaron Gordon 近五季例行賽出賽數從 73 場掉到 36 場，近三季真實命中率從 65.0% 掉到 53.3%](/images/nuggets-gordon-decline.webp)
+
+<StatCompare
+	columns={['得分', '三分命中率', '真實命中率', '抄截', 'BPM']}
+	groups={[
+		{ label: '金塊送出', tone: 'out', rows: [
+			{ name: 'Aaron Gordon', values: ['10.0', '26.7%', '53.3%', '0.8', '−2.6'] },
+			{ name: 'Zeke Nnaji', values: ['2.1', null, null, '0.3', null] },
+		] },
+		{ label: '金塊得到', tone: 'in', rows: [
+			{ name: 'Rui Hachimura', values: ['14.4', '41.4%', '56.4%', '0.9', '−1.0'], best: [0] },
+			{ name: 'Derrick Jones Jr.', values: ['11.0', '44.4%', '64.8%', '1.1', '+0.6'], best: [1, 2, 4] },
+			{ name: 'Kris Dunn', values: ['6.4', '28.6%', '53.9%', '1.7', '+0.6'], best: [3, 4] },
+		] },
+	]}
+	caption="黃底＝該項五人中最好。本季（2026-27）交易前數據，Basketball-Reference；Nnaji 只打 7 場、共約 25 分鐘，命中率與 BPM 不列。"
+/>
+
+有了這筆交易，不出意外的話，例行賽金塊最終有機會爭取西區第6~3的席位，甚至搶到西區前三爭奪總冠軍，不僅如此，在薪資上的操作空間也改善非常多。
+
+<SalaryStepChart
+	title="今年壓在第二層稅線下，明年起落到稅線以下"
+	seasons={[
+		{ season: '26-27', bars: [{ label: '交易前', value: 223.16, muted: true }, { label: '交易後', value: 213.87 }], lines: [164.961, 200.428, 209.015, 221.686] },
+		{ season: '27-28', bars: [{ value: 162.65 }], note: '含 Jokic PO、Hachimura TO', lines: [176, 213, 223, 236] },
+		{ season: '28-29', bars: [{ value: 85.89 }], lines: [184.8, 224.532, 234.154, 248.348] },
+	]}
+	caption="26-27 交易前為回推數字；後兩季門檻為 Spotrac 預估。"
+/>
+
+<SalaryTable
+	seasons={['26-27', '27-28', '28-29']}
+	rows={[
+		{ name: 'Nikola Jokic', pos: 'C', cells: [59.03, [62.84, 'po'], '—'] },
+		{ name: 'Jamal Murray', pos: 'PG', cells: [50.11, 53.82, 57.53] },
+		{ name: 'Cameron Johnson', pos: 'SF', cells: [23.06, ['UFA', 'fa'], '—'] },
+		{ name: 'Christian Braun', pos: 'SG', cells: [21.55, 23.28, 25.00] },
+		{ name: 'Rui Hachimura', pos: 'PF', cells: [14.00, [14.00, 'to'], '—'], isNew: true },
+		{ name: 'Derrick Jones Jr.', pos: 'SF', cells: [10.48, ['UFA', 'fa'], '—'], isNew: true },
+		{ name: 'Spencer Jones', pos: 'PF', cells: [6.00, 5.75, ['UFA', 'fa']] },
+		{ name: 'Kris Dunn', pos: 'PG', cells: [5.68, ['UFA', 'fa'], '—'], isNew: true },
+		{ name: 'Julian Strawther', pos: 'SF', cells: [4.83, ['RFA', 'fa'], '—'] },
+		{ name: 'DaRon Holmes II', pos: 'PF', cells: [3.37, ['待確認', 'fa'], '—'] },
+		{ name: 'Marvin Bagley III', pos: 'C', cells: [2.45, ['UFA', 'fa'], '—'] },
+		{ name: 'Tyus Jones', pos: 'PG', cells: [2.45, ['UFA', 'fa'], '—'] },
+		{ name: 'DeMar DeRozan', pos: 'SF', cells: [2.45, ['UFA', 'fa'], '—'] },
+		{ name: 'Trevon Brazile', pos: 'PF', cells: [1.36, 2.29, [2.69, 'ng']] },
+		{ name: 'Alpha Diallo', pos: 'SF', cells: [1.36, ['RFA', 'fa'], '—'] },
+		{ name: 'Jonas Valanciunas（死約）', pos: '—', cells: [0.67, 0.67, 0.67] },
+	]}
+	totals={['$213.87M', '$162.65M', '$85.89M']}
+	caption="金塊未來三年薪資表（交易後），Spotrac 2026-12-17。Braun 延長到 30-31。"
+/>
+
+## 我的想法是：
+
+太變態了，上個賽季結束距離第二層奢侈稅只差6.5M左右，幾乎必定繳第二層的局面，這一季直接省到第二層稅線下，戰力還提升，不僅如此，進來的球員不是到期約就是球隊選項。
+
+說你不能既要還要吧，金塊直接要戰力、又要節稅、還要未來薪資空間還還要快艇幫忙處理 Nnaji 的爛約(教練真的不會用)，真的太變態了。
+
+## 這代表什麼？
+
+出了選秀籤，還出了「丹佛先生」Aaron Gordon，這表示金塊還不打算進入重建期，只要 Jokic 和 Murray 油箱還有油，我們就要衝！(合理的衝，所以得把薪資壓在第二層稅線下)
+
+真是可喜可賀，現在的金塊陣容又補齊了，雖然仍舊缺乏第三持球手，但我們有足夠的投射火力可以拉開空間，八村壘的外圍投射與懲罰錯位的能力讓他一定有上場時間，DJJ出色的運動能力讓我們有空間讓他和 CB 一起上，打金塊喜歡的快節奏，Dunn 出色的外圍防守與能量更是後場一絲活水，當 Jokic 被針對攻擊時，他能作為奇兵領防對手主要持球者，所有的洞看似都補齊。
+
+<figure style={{ margin: '1.75rem 0' }}>
+	<img src="/images/nuggets-roster-binder.webp" alt="球員卡收藏冊：上排是 Jokic、Murray、CB、Cam Johnson 的舊卡，下排是新加入的八村壘、DJJ、Dunn 金卡，最後一格空著，標著第三持球手" style={{ margin: 0 }} />
+	<figcaption style={{ marginTop: '0.5rem', fontSize: '0.8rem', color: 'rgba(44, 31, 20, 0.55)', textAlign: 'center' }}>AI 生成插畫</figcaption>
+</figure>
+
+只剩 Jokic 的狀態了，身手是來自紀律、習慣與累積的經驗，Jokic 一項都不缺，缺的只是將身手展現出來的意願。
+
+![Jokic 近四季得分、籃板、助攻與 BPM，本季四項都下滑，BPM 從 14.2 掉到 7.4](/images/nuggets-jokic-heart.webp)
+
+開季時我跟朋友說「還是有機會摸到冠軍」，看著 Gordon 的狀態與全隊持續低迷的鬥志，本來我已經不抱希望了，現在看來，還得往下看。

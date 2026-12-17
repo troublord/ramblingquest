@@ -1,0 +1,70 @@
+---
+// 場邊文章用的薪資直條圖：每季總薪資直條，對照逐年上升的四條門檻階梯線（薪資上限、稅線、一線、二線）。
+// 由瀏覽器依容器寬度繪製，窄螢幕字級不縮。
+interface Bar { label?: string; value: number; muted?: boolean }
+interface Season { season: string; bars: Bar[]; note?: string; lines: [number, number, number, number] }
+interface Props { title?: string; seasons: Season[]; max?: number; caption?: string }
+const { title, seasons, max = 260, caption } = Astro.props;
+const data = JSON.stringify({ seasons, max });
+---
+<figure class="salary-step">
+	{title && <p class="salary-step__title">{title}</p>}
+	<svg role="img" aria-label="各季總薪資直條圖，對照逐年上升的薪資上限、稅線、第一道線與第二道線" data-chart={data}></svg>
+	{caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<script is:inline>
+	(() => {
+		const LN = ['薪資上限', '奢侈稅線', '第一道線', '第二道線'];
+		const LC = ['#8f9bb0', '#c7d2e3', '#fec524', '#ff6b6b'];
+		const draw = (svg) => {
+			const { seasons: S, max } = JSON.parse(svg.dataset.chart);
+			const W = svg.clientWidth || 600, H = 380, l = 46, r = W < 480 ? 60 : 78, top = 14, bot = 52;
+			const cw = (W - l - r) / S.length, y = (v) => top + (H - top - bot) * (1 - v / max);
+			let o = '';
+			for (let t = 0; t <= max; t += 50) {
+				o += `<line x1="${l}" x2="${W - r}" y1="${y(t)}" y2="${y(t)}" stroke="#fff" stroke-opacity=".08"/><text x="${l - 6}" y="${y(t) + 4}" fill="#8f9bb0" font-size="11" text-anchor="end">${t ? '$' + t + 'M' : '0'}</text>`;
+			}
+			S.forEach((s, i) => {
+				const cx = l + cw * (i + 0.5), n = s.bars.length;
+				const bw = Math.min(cw * (n > 1 ? 0.36 : 0.46), n > 1 ? 70 : 100), g = 5, tot = n * bw + (n - 1) * g;
+				s.bars.forEach((b, k) => {
+					const bx = cx - tot / 2 + k * (bw + g), mid = (y(b.value) + y(0)) / 2;
+					o += `<rect x="${bx}" y="${y(b.value)}" width="${bw}" height="${y(0) - y(b.value)}" fill="${b.muted ? '#8b97ab' : '#e7dcc0'}" rx="2"/>`;
+					o += `<text x="${bx + bw / 2}" y="${mid + 5}" fill="#0e2240" font-size="${W < 480 ? 11 : 13}" font-weight="800" text-anchor="middle">$${b.value.toFixed(1)}M</text>`;
+					if (b.label) o += `<text x="${bx + bw / 2}" y="${mid + 21}" fill="#0e2240" font-size="10" text-anchor="middle">${b.label}</text>`;
+				});
+				o += `<text x="${cx}" y="${H - bot + 20}" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">${s.season}</text>`;
+				if (s.note) o += `<text x="${cx}" y="${H - bot + 37}" fill="#aeb9cc" font-size="10" text-anchor="middle">${s.note}</text>`;
+			});
+			LN.forEach((_, j) => {
+				let d = '';
+				S.forEach((s, i) => { const x0 = l + cw * i, x1 = x0 + cw, Y = y(s.lines[j]); d += (i ? `L${x0} ${Y}` : `M${x0} ${Y}`) + `L${x1} ${Y}`; });
+				o += `<path d="${d}" fill="none" stroke="${LC[j]}" stroke-width="2" ${j === 0 ? 'stroke-dasharray="5 4"' : ''}/>`;
+			});
+			const ys = S[S.length - 1].lines.map((v) => y(v));
+			for (let j = ys.length - 2; j >= 0; j--) if (ys[j] - ys[j + 1] < 14) ys[j] = ys[j + 1] + 14;
+			LN.forEach((nm, j) => { o += `<text x="${W - r + 5}" y="${ys[j] + 4}" fill="${LC[j]}" font-size="11" font-weight="700">${nm}</text>`; });
+			svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+			svg.innerHTML = o;
+		};
+		document.querySelectorAll('.salary-step svg[data-chart]').forEach((svg) => {
+			const ro = new ResizeObserver(() => draw(svg));
+			ro.observe(svg);
+			draw(svg);
+		});
+	})();
+</script>
+
+<style>
+	.salary-step {
+		margin: 2rem 0;
+		padding: 1rem 1rem 0.9rem;
+		background: #0e2240;
+		border-radius: 10px;
+		box-shadow: 0 6px 18px rgba(14, 34, 64, 0.25);
+	}
+	.salary-step__title { margin: 0 0 0.4rem !important; font-weight: 700; color: #fff !important; }
+	.salary-step svg { width: 100%; height: 380px; display: block; }
+	.salary-step figcaption { margin-top: 0.4rem; font-size: 0.78rem; color: #aeb9cc; }
+</style>

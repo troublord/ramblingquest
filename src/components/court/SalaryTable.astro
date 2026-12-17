@@ -1,0 +1,59 @@
+---
+// 場邊文章用的多年薪資表：球員選項綠字、球隊選項藍字、未保障灰色斜體；新加入的球員加「新」標記。
+type Tag = 'po' | 'to' | 'ng' | 'fa';
+type Cell = number | string | [number | string, Tag];
+interface Row { name: string; pos: string; cells: Cell[]; isNew?: boolean }
+interface Props { seasons: string[]; rows: Row[]; totals: string[]; caption?: string }
+const { seasons, rows, totals, caption } = Astro.props;
+const label = { po: 'PO', to: 'TO', ng: '未保障', fa: '' };
+const norm = (c: Cell): { v: string; t?: Tag } => {
+	const [raw, t] = Array.isArray(c) ? c : [c, undefined];
+	return { v: typeof raw === 'number' ? `$${raw.toFixed(2)}M` : raw, t };
+};
+---
+<figure class="salary-table">
+	<p class="salary-table__key">
+		<span class="is-po">綠色</span> 球員選項
+		<span class="is-to">藍色</span> 球隊選項
+		<span class="is-ng">灰色斜體</span> 沒有保障
+	</p>
+	<div class="salary-table__scroll">
+		<table>
+			<thead><tr><th>球員</th><th>位置</th>{seasons.map((s) => <th>{s}</th>)}</tr></thead>
+			<tbody>
+				{rows.map((r) => (
+					<tr>
+						<td>{r.name}{r.isNew && <span class="salary-table__new">新</span>}</td>
+						<td class="is-fa">{r.pos}</td>
+						{r.cells.map((c) => {
+							const { v, t } = norm(c);
+							return <td class={t ? `is-${t}` : ''}>{v}{t && label[t] && t !== 'ng' && <span class="salary-table__tag">{label[t]}</span>}</td>;
+						})}
+					</tr>
+				))}
+			</tbody>
+			<tfoot><tr><td>合計</td><td></td>{totals.map((t) => <td>{t}</td>)}</tr></tfoot>
+		</table>
+	</div>
+	{caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+	.salary-table { margin: 2rem 0; }
+	.salary-table__key { font-size: 0.8rem; color: rgba(44, 31, 20, 0.7) !important; margin: 0 0 0.4rem !important; }
+	.salary-table__key span { margin-left: 0.8rem; }
+	.salary-table__key span:first-child { margin-left: 0; }
+	.salary-table__scroll { overflow-x: auto; }
+	.salary-table table { margin: 0 !important; min-width: 460px; }
+	.salary-table th, .salary-table td { padding: 0.45rem 0.6rem !important; white-space: nowrap; text-align: right !important; font-variant-numeric: tabular-nums; }
+	.salary-table th:first-child, .salary-table td:first-child { text-align: left !important; }
+	.salary-table tfoot td { font-weight: 800; border-top: 2px solid #2c1f14; border-bottom: 0 !important; }
+	.salary-table .is-po { color: #0a7a36 !important; font-weight: 700; }
+	.salary-table .is-to { color: #1557d6 !important; font-weight: 700; }
+	.salary-table .is-ng { color: rgba(44, 31, 20, 0.5) !important; font-style: italic; }
+	.salary-table .is-fa { color: rgba(44, 31, 20, 0.5) !important; font-size: 0.8rem; }
+	.salary-table td.is-fa:nth-child(2) { text-align: left !important; }
+	.salary-table__tag { margin-left: 0.3rem; font-size: 0.65rem; font-weight: 700; border: 1.5px solid currentColor; border-radius: 3px; padding: 0 0.2rem; }
+	.salary-table__new { margin-left: 0.35rem; font-size: 0.65rem; font-weight: 700; color: #0e2240; background: #fec524; border-radius: 3px; padding: 0.05rem 0.25rem; }
+	.salary-table figcaption { margin-top: 0.6rem; font-size: 0.8rem; color: rgba(44, 31, 20, 0.55); }
+</style>
