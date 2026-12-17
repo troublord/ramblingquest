@@ -1,0 +1,46 @@
+---
+// 場邊文章用的球員數據對照表：分組列出球員，每欄最佳值以黃底標出。
+interface Row { name: string; values: (string | null)[]; best?: number[] }
+interface Group { label: string; tone: 'out' | 'in'; rows: Row[] }
+interface Props { columns: string[]; groups: Group[]; caption?: string }
+const { columns, groups, caption } = Astro.props;
+---
+<figure class="stat-compare">
+	<div class="stat-compare__scroll">
+		<table>
+			<thead>
+				<tr><th>球員</th>{columns.map((c) => <th>{c}</th>)}</tr>
+			</thead>
+			<tbody>
+				{groups.map((g) => (
+					<>
+						<tr class={`stat-compare__group is-${g.tone}`}><td colspan={columns.length + 1}>{g.label}</td></tr>
+						{g.rows.map((r) => (
+							<tr>
+								<td>{r.name}</td>
+								{r.values.map((v, i) => (
+									<td class={[v === null && 'is-na', r.best?.includes(i) && 'is-best'].filter(Boolean).join(' ')}>{v ?? '—'}</td>
+								))}
+							</tr>
+						))}
+					</>
+				))}
+			</tbody>
+		</table>
+	</div>
+	{caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+	.stat-compare { margin: 2rem 0; }
+	.stat-compare__scroll { overflow-x: auto; }
+	.stat-compare table { margin: 0 !important; min-width: 480px; }
+	.stat-compare th, .stat-compare td { text-align: center !important; padding: 0.55rem 0.6rem !important; white-space: nowrap; font-variant-numeric: tabular-nums; }
+	.stat-compare th:first-child, .stat-compare td:first-child { text-align: left !important; }
+	.stat-compare__group td { font-size: 0.78rem; font-weight: 700; padding-top: 1rem !important; }
+	.stat-compare__group.is-out td { color: #8b2131 !important; border-bottom: 2px solid #8b2131 !important; }
+	.stat-compare__group.is-in td { color: #0e2240 !important; border-bottom: 2px solid #c9a227 !important; }
+	.stat-compare td.is-best { background: rgba(254, 197, 36, 0.38); font-weight: 800; }
+	.stat-compare td.is-na { color: rgba(44, 31, 20, 0.4) !important; }
+	.stat-compare figcaption { margin-top: 0.6rem; font-size: 0.8rem; color: rgba(44, 31, 20, 0.55); }
+</style>
